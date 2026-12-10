@@ -1,0 +1,74 @@
+/*
+ * 库更新轻提示：浮在对话区右上角，不进文档流。
+ * 为什么用绝对定位：它出现和消失都不许改变任何已有内容的位置，
+ * 用户正在读的那一屏不能因为"库有新内容"被顶走。
+ */
+
+.kb-libnotice {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: var(--size-notice-max);
+  padding: var(--space-3);
+  border: var(--border-w-1) solid var(--separator);
+  border-radius: var(--radius-card);
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-pop);
+}
+
+.kb-libnotice__icon {
+  display: inline-flex;
+  flex: none;
+  padding-top: var(--space-1);
+  color: var(--celadon-text);
+}
+
+.kb-libnotice__body { min-width: 0; }
+
+.kb-libnotice__title {
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+}
+
+.kb-libnotice__text {
+  font-size: var(--font-xs);
+  color: var(--label-secondary-strong);
+}
+
+.kb-libnotice__actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.kb-libnotice__btn {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: var(--border-w-1) solid var(--separator);
+  border-radius: var(--radius-button);
+  background: var(--surface-solid);
+  color: var(--accent-text);
+  font-size: var(--font-sm);
+  white-space: nowrap;
+  transition: background var(--ease-micro), border-color var(--ease-micro);
+}
+
+.kb-libnotice__btn:hover {
+  background: var(--state-hover-bg);
+  border-color: var(--stroke-strong);
+}
+
+.kb-libnotice__btn--quiet { color: var(--label-secondary-strong); }
+
+/* 窄屏：左右都留边，提示自己换行，不许把页面撑出横向滚动 */
+@media (max-width: 767px) {
+  .kb-libnotice {
+    left: var(--space-3);
+    right: var(--space-3);
+    max-width: none;
+  }
+}

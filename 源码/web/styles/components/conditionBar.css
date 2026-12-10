@@ -1,0 +1,81 @@
+/*
+ * 条件仪表条：等宽字体 + 细刻度，像仪表读数。
+ * 为什么刻度用 repeating-linear-gradient 画：刻度是纯装饰，用伪元素画不占 DOM，
+ * 也不需要为"每 6px 一道线"再开一个变量——现在这两个数都在令牌里。
+ * 第 1 批：格子自适应、只画命中的条件；空态收成一行字，不留带边框的空卡片。
+ */
+
+.kb-gauge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-w-1) solid var(--separator);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+}
+
+.kb-gauge.is-empty {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.kb-gauge__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-xs);
+  color: var(--label-secondary-strong);
+}
+.kb-gauge__head .kb-icon { color: var(--celadon); }
+.kb-gauge__caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.kb-gauge__cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-cell-min), 1fr));
+  gap: var(--space-2);
+}
+
+.kb-gauge__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-top: var(--space-2);
+}
+/* 刻度只画在命中的格子上：没命中的格子根本不渲染，刻度自然不会白画 */
+.kb-gauge__cell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--size-tick);
+  background: repeating-linear-gradient(
+    to right,
+    var(--celadon) 0 var(--border-w-1),
+    transparent var(--border-w-1) var(--size-tick-gap)
+  );
+}
+
+.kb-gauge__label { font-size: var(--font-xs); color: var(--label-secondary-strong); }
+.kb-gauge__value {
+  font-size: var(--font-sm);
+  color: var(--label-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kb-gauge__none {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
+  color: var(--label-secondary-strong);
+}
+/* 空态里那个仪表图标纯属装饰，不该跟正文抢对比度 */
+.kb-gauge__none .kb-icon { color: var(--label-tertiary); flex: none; }

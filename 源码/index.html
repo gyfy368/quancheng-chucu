@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>全城去处大赏 · 绍兴知识库问答</title>
+<!-- 字体资源必须排在 tokens.css 之前：tokens.css 里的字体栈是唯一权威，
+     且它末尾的「数字层」@font-face 要后声明才能在数字码位上压过英文层。
+     该目录被 .gitignore 排除、不随仓库分发；缺它时浏览器按字体栈落到系统字体，页面不会坏。 -->
+<link rel="stylesheet" href="/web/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/web/styles/tokens.css">
+<link rel="stylesheet" href="/web/styles/base.css">
+<link rel="stylesheet" href="/web/styles/layout.css">
+<link rel="stylesheet" href="/web/styles/components.css">
+</head>
+<body>
+<!-- 薄壳只放骨架与加载入口；脚本跑起来后会把这块引导文案删掉。
+     留着它是为了脚本加载失败时不白屏：用户至少知道该去看服务有没有在跑。 -->
+<div id="kb-boot" class="kb-boot">
+  <p class="kb-boot__title">正在载入界面…</p>
+  <p class="kb-boot__text">如果这句话一直不变，说明脚本没加载成功：确认 服务\server.py 还在运行，然后刷新页面。</p>
+</div>
+<script type="module" src="/web/js/main.js"></script>
+</body>
+</html>

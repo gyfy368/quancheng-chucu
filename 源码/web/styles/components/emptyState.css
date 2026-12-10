@@ -1,0 +1,67 @@
+/*
+ * 空状态：邀请行动，不留白。
+ * 为什么示例问题做成可点的胶囊而不是纯文字：规范 §3 要求空状态"邀请行动"，
+ * 点一下就能看到条件仪表条怎么读，比让人自己想问法有效。
+ * 第 1 批：2×2 网格，主张落在视口中线附近。
+ */
+
+.kb-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.kb-empty__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-mark);
+  height: var(--size-mark);
+  border-radius: var(--radius-full);
+  background: var(--celadon-tint);
+  color: var(--celadon-text);
+}
+
+.kb-empty__title { font-size: var(--font-xl); }
+.kb-empty__lede { max-width: var(--measure-lede); color: var(--label-secondary-strong); }
+
+.kb-empty__examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--size-examples-max);
+  margin-top: var(--space-2);
+}
+
+.kb-empty__example {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--size-example-h);
+  padding: 0 var(--space-4);
+  border: var(--border-w-1) solid var(--separator);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  color: var(--label-primary);
+  font-size: var(--font-base);
+  text-align: left;
+  transition: border-color var(--ease-micro), background var(--ease-micro), color var(--ease-micro);
+}
+.kb-empty__example:hover {
+  border-color: var(--accent);
+  background: var(--state-selected-bg);
+  color: var(--accent-text);
+}
+.kb-empty__example .kb-icon { color: var(--label-secondary); flex: none; }
+
+@media (max-width: 767px) {
+  /* 375px 下两列各约 170px，15px 的八个汉字放不下，降到 13px 才不折行 */
+  .kb-empty { padding: var(--space-5) var(--space-2); }
+  .kb-empty__title { font-size: var(--font-lg); }
+  .kb-empty__example { padding: 0 var(--space-3); font-size: var(--font-sm); }
+}

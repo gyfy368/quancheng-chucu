@@ -1,0 +1,246 @@
+/*
+ * 条目块：第 2 批起不再是网格里的一张卡，而是单列阅读流里的一条。
+ * 为什么去掉圆角底板和阴影：并排多张卡时，底板是「分块」的信号；改成从上往下读之后，
+ * 底板只会把一篇文章切成一段段盒子。层级改由三样东西承担：条目之间的细分隔线、
+ * 左边一条类目色引文条、字号与留白的差。
+ * 类目色仍只进左条与类目 chip，不进正文、不做大面积填充。
+ * 字体分层：条目名是展示层标题，走行楷（--font-title）；其余字段一律控件层系统字体。
+ */
+
+.kb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--flow-pad-y) var(--flow-pad-x);
+  border-top: var(--border-w-1) solid var(--separator);
+  transition: background var(--duration-base);
+}
+
+/* 引文条：上下各缩进一个块内留白，像文章里引用段落的竖线，而不是把整块包起来 */
+.kb-card::before {
+  content: '';
+  position: absolute;
+  top: var(--flow-pad-y);
+  bottom: var(--flow-pad-y);
+  left: 0;
+  width: var(--flow-bar);
+  border-radius: var(--radius-full);
+  background: var(--kb-cat, var(--stroke-subtle));
+}
+
+.kb-card:hover,
+.kb-card:focus-within { background: var(--state-hover-bg); }
+.kb-card:hover::before,
+.kb-card:focus-within::before { background: var(--kb-cat, var(--stroke-strong)); }
+
+/* 引用 chip 点过来时的落点：整块提亮 + 引文条换成强调色 */
+.kb-card.is-flash { background: var(--state-selected-bg); }
+.kb-card.is-flash::before { background: var(--accent); }
+
+/* —— 眉标：来源平台 · 内容日期，11px 等宽，是一条里最小的字 —— */
+.kb-card__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: var(--font-xs);
+  color: var(--label-secondary-strong);
+  overflow-wrap: anywhere;
+}
+.kb-card__kicker-dot,
+.kb-card__dot { color: var(--label-tertiary); }
+
+/* —— 名称：一条里最大的字，20px，和 15px 的推荐理由拉开一档 —— */
+.kb-card__head { display: flex; flex-direction: column; gap: var(--space-1); }
+.kb-card__name {
+  font-family: var(--font-title);
+  font-size: var(--font-lg);
+  font-weight: var(--weight-regular);
+  overflow-wrap: anywhere;
+}
+.kb-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-sm);
+  color: var(--label-secondary-strong);
+}
+.kb-card__type {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--kb-cat-tint, var(--surface-sunken));
+  color: var(--label-secondary-strong);
+  font-size: var(--font-xs);
+}
+.kb-card__pending {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--warning-tint);
+  color: var(--warning-text);
+  font-size: var(--font-xs);
+}
+
+/* —— 推荐理由：这条的正文，15px / 1.65，行长压在 40em 以内 —— */
+.kb-card__reason {
+  max-width: var(--measure-body);
+  font-size: var(--font-base);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+/* —— 匹配理由：一排小 chip，完整理由在 title 里 —— */
+.kb-card__matches { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.kb-card__match {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  color: var(--label-secondary-strong);
+  font-size: var(--font-xs);
+}
+
+/* —— 主事实：只留最有信息量的两项；宽屏并排成一行，窄屏自动落成两行 —— */
+.kb-card__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-fact-min), 1fr));
+  gap: var(--space-1) var(--space-5);
+  font-size: var(--font-sm);
+}
+.kb-card__fact {
+  display: grid;
+  grid-template-columns: var(--size-fact-key) 1fr;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.kb-card__fact dt { font-size: var(--font-xs); color: var(--label-secondary-strong); }
+.kb-card__fact dd { margin: 0; overflow-wrap: anywhere; }
+
+/* —— 标签行：热度读数 + 适合场景 —— */
+.kb-card__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.kb-card__heat {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  font-size: var(--font-xs);
+}
+.kb-card__heat.is-on { background: var(--celadon-tint); }
+.kb-card__heat-key { color: var(--label-secondary-strong); }
+.kb-card__heat-val { color: var(--label-primary); overflow-wrap: anywhere; }
+.kb-card__heat-unit { color: var(--label-secondary-strong); }
+.kb-card__heatlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: var(--radius-button);
+  color: var(--celadon-text);
+  transition: background var(--duration-fast);
+}
+.kb-card__heatlink:hover,
+.kb-card__heatlink:focus-visible { background: var(--surface-solid); }
+
+.kb-card__tag {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  color: var(--label-secondary-strong);
+  font-size: var(--font-xs);
+}
+.kb-card__tag--muted { color: var(--label-secondary); }
+
+/* —— 尾部：主来源一枚，其余折叠；路径不直接显示，只留复制 ——
+ * 块本身已经有分隔线了，这里不再画第二条线，改靠间距分组。 */
+.kb-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.kb-card__sources { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.kb-card__source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--celadon-tint);
+  color: var(--celadon-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  transition: box-shadow var(--duration-fast);
+}
+.kb-card__source:hover,
+.kb-card__source:focus-visible {
+  text-decoration: none;
+  box-shadow: 0 0 0 var(--border-w-1) var(--celadon);
+}
+.kb-card__source-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-card__nosource { font-size: var(--font-xs); color: var(--label-secondary-strong); }
+
+.kb-card__more { min-width: 0; }
+.kb-card__more-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  color: var(--label-secondary-strong);
+  font-size: var(--font-xs);
+  cursor: pointer;
+  list-style: none;
+}
+.kb-card__more-summary::-webkit-details-marker { display: none; }
+.kb-card__more-summary::after {
+  content: '';
+  width: var(--size-chevron-sm);
+  height: var(--size-chevron-sm);
+  border-right: var(--border-w-fine) solid currentColor;
+  border-bottom: var(--border-w-fine) solid currentColor;
+  transform: translateY(var(--motion-chevron-up)) rotate(45deg);
+  transition: transform var(--duration-fast);
+}
+.kb-card__more[open] .kb-card__more-summary::after { transform: translateY(var(--motion-chevron-down)) rotate(-135deg); }
+.kb-card__more-summary:hover { background: var(--state-hover-bg); }
+.kb-card__more-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+/*
+ * 复制按钮固定宽度：成功态换文案时按钮不能跟着抖一下。
+ * 必须写死 width——min-width 拦不住「已复制」比「复制路径」短一个字的收缩。
+ */
+.kb-card__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  flex: none;
+  width: var(--size-copy-btn);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-button);
+  color: var(--accent-text);
+  font-size: var(--font-xs);
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+.kb-card__copy:hover { background: var(--state-selected-bg); }
+.kb-card__copy.is-done { color: var(--success-text); }
+
+/* 窄屏：左右留白收一档，给正文留出行长；引文条跟着收 */
+@media (max-width: 767px) {
+  .kb-card { padding: var(--space-4) var(--space-3); }
+  .kb-card::before { top: var(--space-4); bottom: var(--space-4); }
+}

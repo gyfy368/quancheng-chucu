@@ -1,0 +1,38 @@
+# ---- 运行日志与浏览器临时配置（绝不入库）----
+*.log
+启动日志.txt
+edge-profile/
+
+# ---- Python ----
+__pycache__/
+*.pyc
+*.pyo
+
+# ---- 打包与发布产物（可由脚本重新生成，不入库）----
+源码/打包/build/
+源码/打包/*.spec
+源码/打包/构建记录.json
+源码/打包/验收/
+源码/发布/公开版/
+源码/发布/Releases/
+服务/全城去处/
+
+# ---- 字体分片与字体自检产物（只留本地，不随仓库分发）----
+# 字体是下载件；随仓库分发的只有 fonts.css（字体栈声明，不含字体数据）和说明文档。
+源码/web/assets/fonts/*.woff2
+源码/web/assets/fonts/fonts-manifest.json
+源码/web/assets/fonts/selfcheck-report.md
+
+# ---- 本地环境与凭据（绝不入库）----
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+
+# ---- 系统与编辑器 ----
+Thumbs.db
+.DS_Store
+desktop.ini
+.vscode/
+.idea/

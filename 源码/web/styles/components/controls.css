@@ -1,0 +1,144 @@
+/*
+ * 通用控件：图标按钮、状态圆点、开关、下拉、模式徽章，以及全站交互三态的统一出口。
+ * 为什么单独一份：工具条、侧栏、消息头都用，重复定义迟早出现两套圆角和两套字号。
+ * 下拉与开关共用同一套规格（同高 / 同圆角 / 同边框色），并排时不能一个胖一个瘦。
+ */
+
+.kb-icon { display: block; flex: none; }
+
+.kb-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-iconbtn);
+  height: var(--size-iconbtn);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: var(--radius-button);
+  color: var(--label-primary);
+  transition: background var(--ease-micro);
+}
+.kb-iconbtn:hover { background: var(--state-hover-bg); }
+.kb-iconbtn[aria-expanded="true"] { background: var(--state-selected-bg); }
+
+/* 库状态圆点：6px，只表达"好 / 有问题 / 未知"，完整文案在 title 与 aria-label 里 */
+.kb-statusdot {
+  flex: none;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-full);
+  background: var(--label-tertiary);
+}
+.kb-statusdot--celadon { background: var(--celadon); }
+.kb-statusdot--warning { background: var(--warning); }
+.kb-statusdot--danger { background: var(--danger); }
+
+.kb-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--border-w-1) solid var(--separator);
+  border-radius: var(--radius-button);
+  background: var(--surface-solid);
+  color: var(--label-secondary-strong);
+  font-size: var(--font-sm);
+  white-space: nowrap;
+  transition: background var(--ease-micro), color var(--ease-micro), border-color var(--ease-micro);
+}
+.kb-toggle:hover { border-color: var(--stroke-strong); }
+.kb-toggle__dot {
+  flex: none;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-full);
+  background: var(--separator);
+  transition: background var(--ease-micro);
+}
+.kb-toggle[aria-pressed="true"] {
+  background: var(--state-selected-bg);
+  border-color: transparent;
+  color: var(--accent-text);
+}
+.kb-toggle[aria-pressed="true"] .kb-toggle__dot { background: var(--accent); }
+
+/*
+ * 模型下拉：去掉浏览器原生外观（Windows 上那个箭头和整条控件都出戏），
+ * 箭头用 ::after 画两条边框转 45°，颜色走令牌，不往 CSS 里塞裸色值。
+ */
+.kb-selectbox { position: relative; display: inline-flex; align-items: center; }
+.kb-selectbox::after {
+  content: '';
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-right: var(--border-w-fine) solid var(--label-secondary-strong);
+  border-bottom: var(--border-w-fine) solid var(--label-secondary-strong);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.kb-select {
+  appearance: none;
+  -webkit-appearance: none;
+  max-width: var(--size-select-max);
+  height: var(--control-height);
+  padding: 0 var(--space-5) 0 var(--space-3);
+  border: var(--border-w-1) solid var(--separator);
+  border-radius: var(--radius-button);
+  background: var(--surface-solid);
+  color: var(--label-primary);
+  font-size: var(--font-sm);
+  cursor: pointer;
+  transition: border-color var(--ease-micro);
+}
+.kb-select:hover { border-color: var(--stroke-strong); }
+
+.kb-badge {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-badge);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  color: var(--label-secondary-strong);
+  font-size: var(--font-xs);
+}
+.kb-badge--accent { background: var(--accent-tint); color: var(--accent-text); }
+.kb-badge--celadon { background: var(--celadon-tint); color: var(--celadon-text); }
+.kb-badge--warning { background: var(--warning-tint); color: var(--warning-text); }
+.kb-badge--danger { background: var(--danger-tint); color: var(--danger-text); }
+
+/*
+ * —— 交互三态与禁用态的统一出口 ——
+ * 为什么集中一处：十几处可点的东西各写一遍，迟早出现"这个按下有反馈、那个没有"。
+ * 这里只给位移与透明度：位移 1px、时长走 --ease-micro（150ms），
+ * 都在规范 §2 的"不超过 1–2px / 200ms"以内。
+ * 焦点环不在这里：base.css 的 :focus-visible 已经全站统一画了。
+ * 禁用态把 pointer-events 关掉，是为了不让悬停 / 按下反馈出现在一个点不动的东西上。
+ * 深浅主题不需要各写一遍：这里用到的全是语义令牌，两套主题各自有值。
+ */
+:is(.kb-iconbtn, .kb-toggle, .kb-select, .kb-empty__example, .kb-cite,
+    .kb-card__source, .kb-card__heatlink, .kb-card__copy, .kb-card__more-summary,
+    .kb-side__copy, .kb-side__fold-summary, .kb-banner__action, .kb-banner__more-summary,
+    .kb-libnotice__btn, .kb-composer__btn):active {
+  transform: translateY(var(--motion-press));
+  opacity: var(--opacity-press);
+}
+
+:is(.kb-iconbtn, .kb-toggle, .kb-select, .kb-empty__example, .kb-cite,
+    .kb-card__source, .kb-card__heatlink, .kb-card__copy, .kb-card__more-summary,
+    .kb-side__copy, .kb-side__fold-summary, .kb-banner__action, .kb-banner__more-summary,
+    .kb-libnotice__btn, .kb-composer__btn):disabled,
+:is(.kb-iconbtn, .kb-toggle, .kb-select, .kb-empty__example, .kb-cite,
+    .kb-card__source, .kb-card__heatlink, .kb-card__copy, .kb-card__more-summary,
+    .kb-side__copy, .kb-side__fold-summary, .kb-banner__action, .kb-banner__more-summary,
+    .kb-libnotice__btn, .kb-composer__btn)[aria-disabled="true"] {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}

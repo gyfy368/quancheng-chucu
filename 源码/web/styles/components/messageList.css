@@ -1,0 +1,12 @@
+/*
+ * 消息列表：只管入场动效，滚动容器与间距在 layout.css。
+ * 规范 §2 的入场是 opacity + translateY(4px)，200ms 状态曲线。
+ * 入场不属于"按下 / 悬停 / 焦点"三态，所以位移不受 1–2px 约束。
+ */
+
+.kb-thread__inner > .kb-message { animation: kb-rise var(--ease-state); }
+
+@keyframes kb-rise {
+  from { opacity: 0; transform: translateY(var(--motion-rise)); }
+  to { opacity: 1; transform: none; }
+}

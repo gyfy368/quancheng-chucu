@@ -1,0 +1,117 @@
+/*
+ * 状态条。
+ * 为什么「技术细节」用 details 而不是自己写折叠：原生 details 自带键盘可达与读屏语义，
+ * 自己用 div + aria-expanded 反而更容易漏掉一处。
+ */
+
+.kb-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-w-1) solid var(--separator);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+}
+
+.kb-banner__icon { display: flex; flex: none; }
+.kb-banner__body { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; min-width: 0; }
+.kb-banner__title { font-size: var(--font-sm); font-weight: var(--weight-semibold); }
+.kb-banner__text { font-size: var(--font-sm); color: var(--label-secondary-strong); }
+
+.kb-banner__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-4);
+  font-size: var(--font-sm);
+}
+.kb-banner__list li { position: relative; }
+.kb-banner__list li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--space-3));
+  top: var(--motion-marker-top);
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: currentColor;
+  opacity: var(--opacity-muted);
+}
+
+.kb-banner__detail { font-size: var(--font-xs); }
+.kb-banner__detail summary { cursor: pointer; color: var(--label-secondary-strong); }
+.kb-banner__pre {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2);
+  max-height: var(--size-pre-max);
+  overflow: auto;
+  border-radius: var(--radius-button);
+  background: var(--surface-sunken);
+  color: var(--label-secondary-strong);
+  font-size: var(--font-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 次要提示：默认收起，展开后按级别给一条细左边框，不抢主条的注意力 */
+.kb-banner__more { font-size: var(--font-xs); }
+.kb-banner__more-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  color: var(--label-secondary-strong);
+  cursor: pointer;
+  list-style: none;
+}
+.kb-banner__more-summary::-webkit-details-marker { display: none; }
+.kb-banner__more-summary::after {
+  content: '';
+  width: var(--size-chevron-sm);
+  height: var(--size-chevron-sm);
+  border-right: var(--border-w-fine) solid currentColor;
+  border-bottom: var(--border-w-fine) solid currentColor;
+  transform: translateY(var(--motion-chevron-up)) rotate(45deg);
+  transition: transform var(--duration-fast);
+}
+.kb-banner__more[open] .kb-banner__more-summary::after { transform: translateY(var(--motion-chevron-down)) rotate(-135deg); }
+.kb-banner__more-summary:hover { color: var(--label-primary); }
+.kb-banner__more-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+.kb-banner__more-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-3);
+  border-left: var(--border-w-2) solid var(--stroke-subtle);
+}
+.kb-banner__more-item--warning { border-left-color: var(--warning-border); }
+.kb-banner__more-item--danger { border-left-color: var(--danger-border); }
+
+.kb-banner__actions { display: flex; gap: var(--space-2); flex: none; }
+.kb-banner__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--surface-sunken);
+  color: var(--accent-text);
+  font-size: var(--font-sm);
+  transition: background var(--duration-fast);
+}
+.kb-banner__action:hover { background: var(--state-selected-bg); }
+
+.kb-banner--info .kb-banner__icon { color: var(--accent); }
+.kb-banner--success { background: var(--success-tint); border-color: transparent; }
+.kb-banner--success .kb-banner__icon { color: var(--success-text); }
+.kb-banner--warning { background: var(--warning-tint); border-color: transparent; }
+.kb-banner--warning .kb-banner__icon { color: var(--warning-text); }
+.kb-banner--danger { background: var(--danger-tint); border-color: transparent; }
+.kb-banner--danger .kb-banner__icon { color: var(--danger-text); }

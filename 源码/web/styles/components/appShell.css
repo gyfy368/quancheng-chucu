@@ -1,0 +1,25 @@
+/*
+ * 外壳：工具条里的标题块与响应式收窄。
+ * 为什么这里几乎没样式：骨架尺寸都在 layout.css，外壳只补工具条内部排版。
+ * 展示层字体：应用标题走行楷（--font-title）。
+ * 为什么字重压回常规：书法体被浏览器合成伪粗体之后笔画会糊成一团，
+ * 标题层级靠字号（17px）和小标题（11px）的差，不靠粗细。
+ */
+
+.kb-toolbar__title { min-width: 0; }
+
+/* 标题永远横排：不设 nowrap 的话，窄屏下 flex 会把它压成一字一行 */
+.kb-toolbar__name {
+  font-family: var(--font-title);
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  /* 状态圆点只有 6px，窄屏也留得住；副标题和占位让位给标题与控件 */
+  .kb-toolbar__spacer { display: none; }
+  .kb-toolbar__title { flex: 1; min-width: 0; }
+  .kb-toolbar__name { overflow: hidden; text-overflow: ellipsis; }
+  .kb-toolbar__controls { flex: none; gap: var(--space-2); }
+  .kb-select { max-width: var(--size-select-max-narrow); }
+}

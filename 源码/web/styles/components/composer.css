@@ -1,0 +1,64 @@
+/*
+ * 输入框：药丸形 + 两处材质之一。
+ * 为什么焦点环画在药丸上而不是文本框上：文本框在药丸里，画在框上会出现两个圈。
+ * 输入框属控件层，走系统字体（--font-ui），数字也跟着走系统字体。
+ */
+
+.kb-composer { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.kb-composer__field {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--border-w-1) solid var(--separator);
+  border-radius: var(--radius-pill);
+  background: var(--material-bg);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: var(--material);
+  backdrop-filter: var(--material);
+  transition: border-color var(--ease-micro), box-shadow var(--ease-micro);
+}
+.kb-composer__field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color), var(--shadow-card);
+}
+/* 生成中：输入框描边提一档，和"正在等模型"这件事对得上 */
+.kb-composer.is-busy .kb-composer__field { border-color: var(--stroke-strong); }
+
+.kb-composer__input {
+  flex: 1;
+  min-width: 0;
+  max-height: var(--size-input-max);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: transparent;
+  font-size: var(--font-base);
+  line-height: var(--leading-body);
+}
+.kb-composer__input:focus-visible { outline: none; }
+
+.kb-composer__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--size-send);
+  height: var(--size-send);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--on-accent);
+  transition: background var(--ease-micro), opacity var(--ease-micro);
+}
+.kb-composer__btn:hover { background: var(--accent-hover); }
+.kb-composer__btn[hidden] { display: none; }
+.kb-composer__btn--stop { background: var(--surface-sunken); color: var(--label-primary); }
+.kb-composer__btn--stop:hover { background: var(--danger-tint); color: var(--danger-text); }
+
+.kb-composer__hint {
+  font-size: var(--font-xs);
+  color: var(--label-secondary-strong);
+  text-align: center;
+}

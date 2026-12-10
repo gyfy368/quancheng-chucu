@@ -1,0 +1,151 @@
+/*
+ * 左侧知识库状态轨。
+ * 区块标题图标用中性色：青瓷绿是签名色，只留给"来源/知识"语义（来源徽章、引用 chip、仪表刻度），
+ * 侧栏里四个通用图标全用它，等于把签名色用成了默认色。
+ */
+
+.kb-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  font-size: var(--font-sm);
+}
+
+.kb-side__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.kb-side__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+  color: var(--label-secondary-strong);
+}
+.kb-side__title .kb-icon { color: var(--label-secondary-strong); }
+
+.kb-side__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.kb-side__key { color: var(--label-secondary-strong); }
+.kb-side__val { text-align: right; overflow-wrap: anywhere; }
+.kb-side__note {
+  margin-left: var(--space-2);
+  font-size: var(--font-xs);
+  color: var(--label-secondary-strong);
+}
+
+.kb-side__muted {
+  font-size: var(--font-xs);
+  line-height: var(--leading-body);
+  color: var(--label-secondary-strong);
+}
+
+.kb-side__question { color: var(--label-primary); }
+
+.kb-side__filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-3);
+  border-left: var(--border-w-1) solid var(--separator);
+  font-size: var(--font-xs);
+  color: var(--label-secondary-strong);
+}
+
+.kb-side__path { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.kb-side__path-text {
+  min-width: 0;
+  font-size: var(--font-xs);
+  color: var(--label-secondary-strong);
+  overflow-wrap: anywhere;
+}
+
+.kb-side__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  flex: none;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-button);
+  color: var(--accent-text);
+  font-size: var(--font-xs);
+  transition: background var(--duration-fast);
+}
+.kb-side__copy:hover { background: var(--state-selected-bg); }
+
+.kb-side__toggle { align-self: flex-start; }
+
+/* 折叠说明：原生 details，键盘与读屏语义都是白送的 */
+.kb-side__fold { font-size: var(--font-xs); }
+.kb-side__fold-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  color: var(--label-secondary-strong);
+  cursor: pointer;
+  list-style: none;
+}
+.kb-side__fold-summary::-webkit-details-marker { display: none; }
+.kb-side__fold-summary::after {
+  content: '';
+  width: var(--size-chevron-sm);
+  height: var(--size-chevron-sm);
+  border-right: var(--border-w-fine) solid currentColor;
+  border-bottom: var(--border-w-fine) solid currentColor;
+  transform: translateY(var(--motion-chevron-up)) rotate(45deg);
+  transition: transform var(--duration-fast);
+}
+.kb-side__fold[open] .kb-side__fold-summary::after { transform: translateY(var(--motion-chevron-down)) rotate(-135deg); }
+.kb-side__fold-summary:hover { color: var(--label-primary); }
+.kb-side__fold > p { margin-top: var(--space-1); }
+
+.kb-side__dist { display: flex; flex-direction: column; gap: var(--space-1); }
+.kb-side__dist-title { font-size: var(--font-xs); color: var(--label-secondary-strong); }
+.kb-side__bars { display: flex; flex-direction: column; gap: var(--space-2); }
+/* 名称列吃掉剩余空间、最多两行：以前固定 5.5em + 省略号，"柯桥区·柯桥…"这种截断读不出是哪儿 */
+.kb-side__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(var(--size-barcol-min), 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+.kb-side__bar-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--font-xs);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+.kb-side__bar-track {
+  height: var(--size-track);
+  border-radius: var(--radius-full);
+  background: var(--chart-track);
+  overflow: hidden;
+}
+.kb-side__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--chart-fill-muted);
+  transition: width var(--duration-slow);
+}
+.kb-side__bar-fill.is-max { background: var(--chart-fill); }
+.kb-side__bar-num {
+  text-align: right;
+  font-size: var(--font-xs);
+  color: var(--label-secondary-strong);
+  white-space: nowrap;
+}

@@ -1,0 +1,152 @@
+/*
+ * 布局层：三段式骨架（工具条 / 左侧状态轨 / 对话区 + 底部输入坞）与三档断点。
+ * 为什么用 media query 而不是纯 JS 断点：脚本没跑起来时布局也必须成立。
+ */
+
+.kb-app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 100%;
+}
+
+/* —— 顶部工具条：两处材质之一 —— */
+.kb-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-toolbar);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: none;
+  height: var(--toolbar-height);
+  padding: 0 var(--space-4);
+  background: var(--material-bg);
+  border-bottom: var(--border-w-1) solid var(--separator);
+  -webkit-backdrop-filter: var(--material);
+  backdrop-filter: var(--material);
+}
+
+.kb-toolbar__title { display: flex; flex-direction: column; min-width: 0; }
+.kb-toolbar__name { font-size: var(--font-md); letter-spacing: var(--tracking-title); }
+.kb-toolbar__sub { font-size: var(--font-xs); color: var(--label-secondary-strong); }
+.kb-toolbar__spacer { flex: 1; }
+.kb-toolbar__controls { display: flex; align-items: center; gap: var(--space-2); }
+
+.kb-body { display: flex; flex: 1; min-height: 0; }
+
+/* —— 左侧知识库状态轨 —— */
+.kb-sidebar {
+  flex: none;
+  width: var(--sidebar-width);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  border-right: var(--border-w-1) solid var(--separator);
+  background: var(--surface-canvas);
+}
+
+/* —— 中间对话区 —— */
+/* relative 是给库更新轻提示当定位祖先：它浮在对话区里，不进文档流 */
+.kb-main { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; }
+
+.kb-thread {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  scroll-behavior: smooth;
+}
+
+/*
+ * flex: 1 0 auto 是为了让"只有空状态"时内层能撑满一屏，主张才能落到视口中线；
+ * 消息多了它照样被内容顶高，由 .kb-thread 滚动，两种情况互不影响。
+ */
+.kb-thread__inner {
+  display: flex;
+  flex-direction: column;
+  /* 一问一答之间 32px：条目区本身已经是一条长流，轮次之间要更松才分得开 */
+  gap: var(--space-6);
+  flex: 1 0 auto;
+  max-width: var(--thread-max);
+  width: 100%;
+  margin: 0 auto;
+}
+.kb-thread__inner.is-empty { justify-content: center; }
+
+/* —— 底部输入坞：条件仪表条 + 输入框 —— */
+.kb-dock {
+  position: relative;
+  flex: none;
+  padding: var(--space-2) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--surface-canvas);
+}
+
+.kb-dock__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: var(--thread-max);
+  margin: 0 auto;
+}
+
+/* 抽屉遮罩：只在窄屏抽屉打开时出现 */
+.kb-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: var(--backdrop);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ease-state);
+}
+.kb-scrim.is-open { opacity: 1; pointer-events: auto; }
+
+/* —— 768–1023：状态轨可折叠，折叠后不占宽度 —— */
+@media (max-width: 1023px) {
+  .kb-sidebar {
+    width: 0;
+    padding: 0;
+    overflow: hidden;
+    border-right: 0;
+    transition: width var(--ease-state), padding var(--ease-state);
+  }
+  .kb-sidebar.is-open {
+    width: var(--sidebar-width);
+    padding: var(--space-4);
+    overflow-y: auto;
+    border-right: var(--border-w-1) solid var(--separator);
+  }
+}
+
+/* —— <768：单栏，状态轨变抽屉，输入框吸底并留安全区 —— */
+@media (max-width: 767px) {
+  .kb-toolbar { padding: 0 var(--space-3); gap: var(--space-2); }
+  .kb-toolbar__sub { display: none; }
+  .kb-thread { padding: var(--space-4) var(--space-3) var(--space-3); }
+
+  .kb-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--z-drawer);
+    width: min(86vw, var(--sidebar-width));
+    padding: var(--space-4);
+    overflow-y: auto;
+    background: var(--surface-solid);
+    border-right: var(--border-w-1) solid var(--separator);
+    box-shadow: var(--shadow-pop);
+    transform: translateX(-100%);
+    transition: transform var(--ease-state);
+  }
+  .kb-sidebar.is-open { transform: none; }
+
+  .kb-dock {
+    position: sticky;
+    bottom: 0;
+    padding: var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  }
+}

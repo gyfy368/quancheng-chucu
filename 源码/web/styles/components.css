@@ -1,0 +1,17 @@
+/*
+ * 组件样式入口。
+ * 为什么只有 @import：规范 §1 要求单个 CSS ≤ 500 行，九个组件挤在一个文件里必然超限，
+ * 所以按组件拆到 ./components/ 下；这个文件只负责固定加载顺序，改组件样式不必改 index.html。
+ */
+
+@import url("./components/controls.css");
+@import url("./components/appShell.css");
+@import url("./components/sidebar.css");
+@import url("./components/messageList.css");
+@import url("./components/message.css");
+@import url("./components/sourceCard.css");
+@import url("./components/conditionBar.css");
+@import url("./components/statusBanner.css");
+@import url("./components/libraryNotice.css");
+@import url("./components/emptyState.css");
+@import url("./components/composer.css");

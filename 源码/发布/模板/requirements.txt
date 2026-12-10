@@ -1,0 +1,17 @@
+# 全城去处大赏 · Python 依赖
+#
+# 这份清单不是凭印象写的：导出脚本会扫描导出目录里每个 .py 的真实 import，
+# 扫描到的第三方模块如果没在这份清单里出现（必需行或可选注释行都算），导出直接失败。
+#
+# ---- 必需 ----
+# 源码\llm_call.py 用（server.py 与 知识库\工具\search.py 只用 Python 标准库）
+httpx==0.28.1
+pyyaml==6.0.3
+# 成品 _internal 里实际打包进去的还有 certifi（httpx 的依赖；版本取自 _internal 的 dist-info）
+certifi==2026.7.22
+#
+# ---- 可选：装了才生效，没装不影响默认功能 ----
+# jieba                  知识库\工具\search.py：装了自动切换分词，没装用自带词典 + 字符二元
+# sentence-transformers  知识库\工具\search.py --向量：本地向量检索（另需下载 BAAI/bge-small-zh-v1.5）
+# fonttools              源码\web\工具\生成字体资源.py：重新生成字体分片（需先设 KB_FONT_SRC_DIR）
+# pyinstaller            源码\打包\build.py：重新打包 exe

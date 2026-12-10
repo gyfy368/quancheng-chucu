@@ -1,0 +1,353 @@
+/*
+ * 设计令牌 · 全城去处大赏 本地问答服务
+ * 职责：全站唯一的颜色 / 间距 / 尺寸 / 描边 / 圆角 / 阴影 / 动效 / 字号 / 字重 / 层级 /
+ *       交互状态 / 焦点环 / 字体栈来源。
+ * 为什么：规范 §1 要求组件样式零裸值；改主题、调密度、换字体分层都只动这一个文件。
+ *
+ * 命名规则（完整版见 服务/前端设计规范.md §7）：
+ *   1. 按用途命名，不按色相：--surface-canvas，而不是 --gray-100。
+ *   2. 前缀即类别，一眼看出这个值管什么：
+ *      surface 表面 · label 文字 · stroke 描边色 · accent / celadon / success / warning / danger 语义色
+ *      cat 类目色 · chart 图表 · space 间距 · size 尺寸 · border-w 描边宽度 · radius 圆角
+ *      shadow 阴影 · duration 时长 · ease 缓动 · motion 位移 · opacity 透明度
+ *      state 交互状态 · focus 焦点环 · z 层级 · font 字号与字体栈 · leading 行高
+ *      tracking 字距 · measure 行宽 · weight 字重 · material 材质 · flow 阅读流密度
+ *   3. 数值只在这里出现一次；组件样式只允许写 var(--*) 与 calc(var(--*))。
+ *   4. 深浅两套成对出现：浅色写在 :root，深色写在 @media (prefers-color-scheme: dark) 的 :root，
+ *      两边变量名必须一一对应——缺一个，深色下就有一处会掉回浏览器默认值。
+ *
+ * 加载顺序：必须在 assets/fonts/fonts.css 之后（见 源码/index.html）。
+ *   原因一：字体栈以本文件为准，fonts.css 里那组同名兜底值被本文件覆盖；
+ *   原因二：文件末尾的「数字层」@font-face 必须后声明，才能在数字码位上压过英文层。
+ */
+
+:root {
+  /* —— 语义色：规范 §2 给定值（浅色套） —— */
+  --surface-canvas: #F2F2F7;
+  --surface-raised: rgba(255, 255, 255, .72);
+  --surface-solid: #FFFFFF;
+  --surface-sunken: rgba(60, 60, 67, .06);
+  --separator: rgba(60, 60, 67, .18);
+  --label-primary: #1C1C1E;
+  --label-secondary: rgba(60, 60, 67, .62);
+  --accent: #007AFF;
+  /* 实心强调按钮的悬停底色。深浅两套都必须与 --accent 不同，否则悬停没有可见变化 */
+  --accent-hover: #0062CC;
+  --celadon: #3E8E7E;
+  --success: #34C759;
+  --warning: #FF9500;
+  --danger: #FF3B30;
+  --on-accent: #FFFFFF;
+  --backdrop: rgba(60, 60, 67, .32);
+
+  /*
+   * 派生文本色。为什么要多这一套：规范 §3 要求对比度 ≥ 4.5:1，
+   * 而上面几个语义色直接当小字用时只有 2.0–3.6:1（实测），
+   * 所以正文级文字一律用下面这套，语义色只留给描边、圆点、图标和填充。
+   */
+  --label-secondary-strong: rgba(60, 60, 67, .78);
+  --accent-text: #0062CC;
+  --celadon-text: #2F6F62;
+  --success-text: #17703A;
+  --warning-text: #9A5B00;
+  --danger-text: #C0281F;
+
+  /*
+   * 纯装饰性占位专用。规范 §3 的 4.5:1 只管"读得到的文字"，
+   * 分隔点、空刻度这类没有人会读的东西不该跟正文抢对比度，所以单独一档。
+   */
+  --label-tertiary: rgba(60, 60, 67, .38);
+
+  /* —— 描边强弱两档：弱用于静态分隔，强用于"可交互"的悬停反馈 —— */
+  --stroke-subtle: rgba(60, 60, 67, .12);
+  --stroke-strong: rgba(60, 60, 67, .30);
+
+  /* —— 状态底色 —— */
+  --accent-tint: rgba(0, 122, 255, .12);
+  --celadon-tint: rgba(62, 142, 126, .14);
+  --success-tint: rgba(52, 199, 89, .14);
+  --warning-tint: rgba(255, 149, 0, .14);
+  --danger-tint: rgba(255, 59, 48, .12);
+
+  /* 引用 chip 的描边：底色太淡时，描边是"这是引用"的最后一道辨识 */
+  --celadon-border: rgba(62, 142, 126, .38);
+  --warning-border: rgba(255, 149, 0, .45);
+  --danger-border: rgba(255, 59, 48, .45);
+
+  /*
+   * —— 类目色：只给条目块左条与类目 chip 用，不进正文、不做大面积填充 ——
+   * 为什么低饱和：一屏里同时出现好几种类目色，饱和度一高整屏就花，
+   * 条目块是拿来读字段的，不是拿来当色卡的。
+   */
+  --cat-food: #B8794E;
+  --cat-food-tint: rgba(184, 121, 78, .12);
+  --cat-coffee: #9A7B4F;
+  --cat-coffee-tint: rgba(154, 123, 79, .12);
+  --cat-museum: #5C7C9E;
+  --cat-museum-tint: rgba(92, 124, 158, .12);
+  --cat-book: #7A6E9B;
+  --cat-book-tint: rgba(122, 110, 155, .12);
+  --cat-oldtown: #6E8A8A;
+  --cat-oldtown-tint: rgba(110, 138, 138, .12);
+  --cat-nature: #5E8F6B;
+  --cat-nature-tint: rgba(94, 143, 107, .12);
+  --cat-experience: #A2678A;
+  --cat-experience-tint: rgba(162, 103, 138, .12);
+
+  /* —— 侧栏分布条：轨道与填充分开，填充分"最大条/其余"两档 —— */
+  --chart-track: rgba(60, 60, 67, .10);
+  --chart-fill: rgba(60, 60, 67, .52);
+  --chart-fill-muted: rgba(60, 60, 67, .26);
+
+  /* —— 间距：8pt 栅格 —— */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* —— 字号：规范 §2 的 13/15/17/20/28 五档 + 11 小标签 —— */
+  --font-xs: 11px;
+  --font-sm: 13px;
+  --font-base: 15px;
+  --font-md: 17px;
+  --font-lg: 20px;
+  --font-xl: 28px;
+  --leading-body: 1.65;
+  --leading-tight: 1.35;
+  --tracking-title: -0.02em;
+
+  /* —— 字重：只用三档，避免组件里随手写 500/600/700 —— */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* —— 行宽约束：答案正文与推荐理由不拉到通栏 —— */
+  --measure-body: 40em;
+  --measure-lede: 34em;
+  --measure-boot: 32em;
+
+  /*
+   * —— 字体栈：四组 + 一条等宽层，顺序即语义 ——
+   * 拉丁字符永远由栈里第一款接管，中文依次回退，字体本身没覆盖的字符再落到后面，
+   * 最后落系统字体，所以不会出豆腐块。
+   *   --font-ui     控件层：操作控件、侧栏统计、徽章、输入框、**所有数字**。不含任何书法体。
+   *   --font-latin  纯拉丁层：需要英文衬线质感、但不该带出中文书法体的场合。
+   *   --font-title  展示层标题：应用标题、条目块标题。
+   *   --font-body   展示层正文：模型回答正文。
+   *   --font-mono   等宽层：来源链接、库内路径、仪表读数、计数。属控件层，不是四组之一。
+   * 组件只准引用这五个变量，不许写字体名（规范 §2 字体分层）。
+   */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Microsoft YaHei", system-ui, sans-serif;
+  --font-latin: "Anthropic Serif Web Text", system-ui, sans-serif;
+  --font-title: "Anthropic Serif Web Text", "SJxingkai-C", "荆霄鹏楷书(精修)", system-ui, sans-serif;
+  --font-body: "Anthropic Serif Web Text", "荆霄鹏楷书(精修)", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+
+  /* —— 圆角 —— */
+  --radius-card: 14px;
+  --radius-button: 10px;
+  --radius-pill: 20px;
+  --radius-tail: 4px;
+  --radius-full: 999px;
+
+  /* —— 描边宽度：颜色在 --stroke-* / --separator，宽度在这里 —— */
+  --border-w-1: 1px;
+  --border-w-fine: 1.5px;
+  --border-w-2: 2px;
+
+  /* —— 尺寸：控件、图标、占位块的所有长宽 —— */
+  --size-sr: 1px;              /* 只给读屏用的隐藏块 */
+  --size-dot: 6px;             /* 状态圆点、开关圆点、下拉箭头 */
+  --size-chevron-sm: 5px;      /* details 折叠箭头 */
+  --size-tick: 3px;            /* 仪表刻度高度 */
+  --size-tick-gap: 6px;        /* 仪表刻度间距 */
+  --size-track: 4px;           /* 侧栏分布条轨道 */
+  --size-skeleton: 10px;       /* 骨架屏条高 */
+  --size-badge: 22px;          /* 徽章、引用 chip 高度 */
+  --size-iconbtn: 32px;
+  --size-send: 36px;
+  --size-example-h: 36px;
+  --size-mark: 48px;           /* 空状态图标底 */
+  --size-select-max: 132px;
+  --size-select-max-narrow: 116px;
+  --size-pre-max: 160px;       /* 状态条里原始报错折叠区 */
+  --size-input-max: 168px;     /* 输入框自动长高上限，JS 读同一个变量 */
+  --size-examples-max: 460px;
+  --size-notice-max: 340px;      /* 库更新轻提示的最大宽，窄屏下由媒体查询放开 */
+  --size-cell-min: 140px;      /* 仪表条格子最小宽 */
+  --size-fact-min: 200px;      /* 主事实并排最小宽 */
+  --size-barcol-min: 48px;     /* 侧栏分布条数值列最小宽 */
+  --size-fact-key: 3em;        /* 主事实键列宽 */
+  --size-copy-btn: 7.5em;      /* 复制按钮固定宽：换文案时不能抖 */
+
+  /* —— 阴影：两层 —— */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .05), 0 10px 30px rgba(0, 0, 0, .08);
+  --shadow-pop: 0 1px 2px rgba(0, 0, 0, .05), 0 10px 30px rgba(0, 0, 0, .16);
+
+  /*
+   * —— 动效：交互反馈一律不超过 200ms（骨架屏呼吸除外）——
+   * 规范 §2：按下 / 悬停 / 焦点三态的位移不超过 1–2px。
+   */
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --duration-slow: 200ms;      /* 上限：再长的状态切换也压在这一档 */
+  --ease-micro: 150ms ease-out;
+  --ease-state: 200ms cubic-bezier(.25, .1, .25, 1);
+  --duration-skeleton: 1.6s;
+  --duration-skeleton-reduced: 2s;
+  --motion-press: 1px;         /* 按下位移 */
+  --motion-rise: 4px;          /* 入场位移（不是交互三态，不受 1–2px 约束） */
+  --motion-marker-top: .7em;   /* 列表圆点 / 序号的对齐基线 */
+  --motion-chevron-up: -1px;    /* 折叠箭头收起时的位移 */
+  --motion-chevron-down: 2px;   /* 折叠箭头展开时的位移 */
+
+  /* —— 透明度 —— */
+  --opacity-press: .92;
+  --opacity-disabled: .4;
+  --opacity-muted: .5;
+  --opacity-skeleton-min: .45;
+  --opacity-skeleton-max: 1;
+  --opacity-skeleton-reduced-min: .55;
+
+  /* —— 交互状态：深浅两套都走语义色，所以不需要各写一遍 —— */
+  --state-hover-bg: var(--surface-sunken);
+  --state-active-bg: var(--stroke-subtle);
+  --state-selected-bg: var(--accent-tint);
+  --state-disabled-opacity: var(--opacity-disabled);
+
+  /* —— 焦点环：规范 §3 要求 2px accent —— */
+  --focus-ring-width: 2px;
+  --focus-ring-color: var(--accent);
+  --focus-ring-offset: 2px;
+
+  /* —— 材质：规范 §2 只允许顶部工具条与输入框两处使用 —— */
+  --material: saturate(180%) blur(20px);
+  --material-bg: var(--surface-raised);
+
+  /* —— 布局 —— */
+  --toolbar-height: 52px;
+  --sidebar-width: 304px;
+  --thread-max: 820px;
+  --control-height: 28px;
+  --tap-min: 24px;
+
+  /* —— 阅读流密度（第 2 批）：条目块与助手文档共用的纵向节奏 —— */
+  --flow-pad-y: var(--space-4);  /* 条目块上下留白 16px，两条之间合 32px + 一条分隔线 */
+  --flow-pad-x: var(--space-4);  /* 条目块左右留白 16px，左边给引文条让位 */
+  --flow-bar: 3px;               /* 左侧类目色引文条宽度 */
+  --doc-gap: var(--space-4);     /* 助手文档各区块之间 16px */
+
+  /* —— 层级：工具条 < 遮罩 < 抽屉 < 浮层，不再在布局里写裸数字 —— */
+  --z-toolbar: 30;
+  --z-scrim: 35;
+  --z-drawer: 40;
+  --z-toast: 50;
+}
+
+/* 深色套：只跟系统偏好，不做手动开关，避免两套值各写一遍后走样 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-canvas: #0B0B0F;
+    --surface-raised: rgba(28, 28, 32, .72);
+    --surface-solid: #1C1C1E;
+    --surface-sunken: rgba(235, 235, 245, .08);
+    --separator: rgba(235, 235, 245, .14);
+    --label-primary: #F5F5F7;
+    --label-secondary: rgba(235, 235, 245, .60);
+    --accent: #0A84FF;
+    --accent-hover: #0A6FD8;
+    --celadon: #4FA694;
+    --success: #30D158;
+    --warning: #FF9F0A;
+    --danger: #FF453A;
+    --on-accent: #FFFFFF;
+    --backdrop: rgba(0, 0, 0, .55);
+
+    /* 深色底上语义色本身就够亮，文本色直接沿用，只把次要说明再提一点 */
+    --label-secondary-strong: rgba(235, 235, 245, .72);
+    --accent-text: #0A84FF;
+    --celadon-text: #4FA694;
+    --success-text: #30D158;
+    --warning-text: #FF9F0A;
+    --danger-text: #FF453A;
+
+    --label-tertiary: rgba(235, 235, 245, .34);
+    --stroke-subtle: rgba(235, 235, 245, .10);
+    --stroke-strong: rgba(235, 235, 245, .26);
+
+    --accent-tint: rgba(10, 132, 255, .18);
+    --celadon-tint: rgba(79, 166, 148, .18);
+    --success-tint: rgba(48, 209, 88, .16);
+    --warning-tint: rgba(255, 159, 10, .16);
+    --danger-tint: rgba(255, 69, 58, .16);
+
+    --celadon-border: rgba(79, 166, 148, .45);
+    --warning-border: rgba(255, 159, 10, .45);
+    --danger-border: rgba(255, 69, 58, .5);
+
+    /* 深色类目色：整体提亮一档保持可辨，但饱和度不抬，深色底上不刺眼 */
+    --cat-food: #C98F6B;
+    --cat-food-tint: rgba(201, 143, 107, .18);
+    --cat-coffee: #B8975F;
+    --cat-coffee-tint: rgba(184, 151, 95, .18);
+    --cat-museum: #7C9AB8;
+    --cat-museum-tint: rgba(124, 154, 184, .18);
+    --cat-book: #9A8EBC;
+    --cat-book-tint: rgba(154, 142, 188, .18);
+    --cat-oldtown: #86A6A6;
+    --cat-oldtown-tint: rgba(134, 166, 166, .18);
+    --cat-nature: #7DAE8A;
+    --cat-nature-tint: rgba(125, 174, 138, .18);
+    --cat-experience: #B986A2;
+    --cat-experience-tint: rgba(185, 134, 162, .18);
+
+    --chart-track: rgba(235, 235, 245, .10);
+    --chart-fill: rgba(235, 235, 245, .50);
+    --chart-fill-muted: rgba(235, 235, 245, .24);
+
+    /*
+     * 深色阴影：不能比浅色更重。原来两层都是 rgba(0,0,0,.4)，
+     * 在 #0B0B0F 的画布上会沿浮起表面边缘糊出一圈黑边，看起来比底还脏。
+     * 浮起层次改由 1px 描边承担，阴影只留"有东西在上面"的意思。
+     */
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .35);
+    --shadow-pop: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .35);
+
+    --material-bg: var(--surface-raised);
+  }
+}
+
+/*
+ * 材质兜底：不支持 backdrop-filter 的浏览器上，半透明底会直接透出下面的文字，
+ * 工具条和输入框会变成"字叠字"。这时把底换成实色，材质本身关掉。
+ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --material: none;
+    --material-bg: var(--surface-solid);
+  }
+}
+
+/*
+ * —— 数字层 ——
+ * 规范 §2：展示层里英文走 Anthropic Serif，但**所有数字继续用系统字体**。
+ * 为什么用同族名的 @font-face 覆盖，而不是调字体栈顺序：字体栈只能按"整个族"排序，
+ * 没法只把 U+0030-0039 这一段摘出来。CSS Fonts 规定同族同字重下后声明的规则先被检查，
+ * 所以这一条把数字码位改接到本机系统字体上，字母仍然走英文层。
+ * 只用 local()，不引入任何字体文件；本机没有这些字体时浏览器会跳到栈里下一款，不会坏。
+ */
+@font-face {
+  font-family: "Anthropic Serif Web Text";
+  font-style: normal;
+  /* 字重必须和 fonts.css 里那条英文层完全一致（400）：
+   * 描述符不同就不算"同一组规则"，后声明优先这条规矩不生效，
+   * 实测那样数字仍然走英文层。展示层字重已统一压回 400，这里不需要覆盖更宽的区间。 */
+  font-weight: 400;
+  font-display: swap;
+  src: local("Segoe UI"), local("Microsoft YaHei"), local("PingFang SC"),
+    local("Helvetica Neue"), local("Arial");
+  unicode-range: U+0030-0039;
+}

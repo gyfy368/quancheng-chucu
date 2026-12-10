@@ -1,0 +1,196 @@
+/*
+ * 消息：用户右对齐浅色气泡；助手无气泡，像一份文档。
+ * 为什么助手不用卡片底：规范 §3 要求助手消息"像一份文档"，卡片底会把正文压成聊天气泡。
+ * 字体分层：答案正文（.kb-answer）是展示层，走楷书（--font-body）；
+ * 答案里的引用 chip、链接、代码仍是控件层，走系统字体与等宽。
+ */
+
+.kb-message { display: flex; flex-direction: column; min-width: 0; }
+.kb-message--user { align-items: flex-end; }
+
+.kb-message__bubble {
+  max-width: 76%;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-tail) var(--radius-card);
+  background: var(--accent-tint);
+  color: var(--label-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.kb-message__doc { display: flex; flex-direction: column; gap: var(--doc-gap); min-width: 0; }
+
+.kb-message__head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.kb-message__role { font-size: var(--font-sm); font-weight: var(--weight-semibold); }
+.kb-message__time { font-size: var(--font-xs); color: var(--label-secondary-strong); }
+
+/* 生成中：骨架呼吸 1.6s，让"没卡死"这件事被看见 */
+.kb-message__pending { display: flex; flex-direction: column; gap: var(--space-2); }
+.kb-skeleton {
+  display: block;
+  width: 100%;
+  height: var(--size-skeleton);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  animation: kb-breathe var(--duration-skeleton) ease-in-out infinite;
+}
+.kb-skeleton--short { width: 62%; }
+.kb-message__pending-text { font-size: var(--font-sm); color: var(--label-secondary-strong); }
+
+@keyframes kb-breathe {
+  0%, 100% { opacity: var(--opacity-skeleton-min); }
+  50% { opacity: var(--opacity-skeleton-max); }
+}
+
+/*
+ * 段落之间 16px：长答案连着读，12px 挤得像一份电报。
+ * 展示层正文：楷书 + 常规字重。小标题不加粗——楷书被合成伪粗体之后笔画会糊，
+ * 层级靠 17px 与 15px 的字号差。
+ */
+.kb-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  font-family: var(--font-body);
+  font-weight: var(--weight-regular);
+}
+.kb-answer__p { margin: 0; max-width: var(--measure-body); overflow-wrap: anywhere; }
+.kb-answer__heading { font-size: var(--font-md); font-weight: var(--weight-regular); }
+/* 小标题前面多给一口气，让「换了一节」被看见 */
+.kb-answer > * + .kb-answer__heading { margin-top: var(--space-2); }
+.kb-answer__list { display: flex; flex-direction: column; gap: var(--space-1); max-width: var(--measure-body); padding-left: var(--space-4); }
+.kb-answer__list li { position: relative; }
+.kb-answer__list li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--space-3));
+  top: var(--motion-marker-top);
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--label-secondary);
+}
+.kb-answer__list--ordered { counter-reset: kb-ol; }
+.kb-answer__list--ordered li { counter-increment: kb-ol; }
+.kb-answer__list--ordered li::before {
+  content: counter(kb-ol);
+  top: 0;
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--label-secondary-strong);
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
+}
+.kb-answer__code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-button);
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
+}
+.kb-answer__link { font-family: var(--font-mono); font-size: var(--font-sm); }
+
+/* 引用小标签：库里没有的必须最显眼，所以单独一档并加删除线。属控件层，走系统字体 */
+.kb-cite {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-badge);
+  margin: 0 var(--space-1);
+  padding: 0 var(--space-2);
+  border: var(--border-w-1) solid var(--celadon-border);
+  border-radius: var(--radius-button);
+  font-family: var(--font-ui);
+  font-size: var(--font-sm);
+  vertical-align: baseline;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+/* 悬停与键盘焦点都要有反馈：点它会跳到条目块，没反应就等于没链接 */
+.kb-cite:hover,
+.kb-cite:focus-visible {
+  border-color: var(--celadon);
+  box-shadow: 0 0 0 var(--border-w-2) var(--celadon-tint);
+}
+.kb-cite--ok { background: var(--celadon-tint); color: var(--celadon-text); }
+.kb-cite--link { background: var(--celadon-tint); color: var(--celadon-text); }
+.kb-cite--warn {
+  background: var(--warning-tint);
+  border-color: var(--warning-border);
+  color: var(--warning-text);
+}
+.kb-cite--bad {
+  background: var(--danger-tint);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+  text-decoration: line-through;
+}
+.kb-cite--plain {
+  background: var(--surface-sunken);
+  border-color: transparent;
+  color: var(--label-secondary-strong);
+}
+
+.kb-cites {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-w-1) solid var(--separator);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+}
+.kb-cites--ok {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-sm);
+  color: var(--celadon-text);
+}
+.kb-cites__title {
+  font-size: var(--font-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--label-secondary-strong);
+}
+.kb-cites__list { display: flex; flex-direction: column; gap: var(--space-1); }
+.kb-cites__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-sm);
+}
+.kb-cites__name { min-width: 0; overflow-wrap: anywhere; }
+.kb-cites__state {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  color: var(--label-secondary-strong);
+  font-size: var(--font-xs);
+}
+.kb-cites__item--bad .kb-cites__state {
+  background: var(--danger-tint);
+  color: var(--danger-text);
+  font-weight: var(--weight-semibold);
+}
+.kb-cites__item--warn .kb-cites__state { background: var(--warning-tint); color: var(--warning-text); }
+
+/*
+ * 条目区：眉标式小标题 + 单列阅读流。
+ * 第 2 批：正文区永远是单列，不再按宽度拼卡片网格——一条一块，从上往下读。
+ * 条目数用主色等宽：它要和侧栏「命中」对得上，必须一眼找得到。
+ */
+.kb-cards { display: flex; flex-direction: column; gap: var(--space-4); }
+.kb-cards__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+  color: var(--label-secondary-strong);
+}
+.kb-cards__count { color: var(--label-primary); }
+.kb-cards__flow { display: flex; flex-direction: column; }
