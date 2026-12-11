@@ -176,7 +176,12 @@ def 同步数据(用联接=False):
 
     打印("数据已就位：%s" % 产物根)
     打印("  web 文件数：%d" % 数文件(os.path.join(产物根, "web")))
-    打印("  知识库\\绍兴 条目数：%d" % 数文件(os.path.join(产物根, "知识库", "绍兴")))
+    # 逐城报数：成品里的知识库是整份拷过去的，新增城市不用改这里
+    知识库产物 = os.path.join(产物根, "知识库")
+    for 名 in sorted(os.listdir(知识库产物)):
+        路径 = os.path.join(知识库产物, 名)
+        if os.path.isdir(路径) and 名 != "工具":
+            打印("  知识库\\%s 文件数：%d" % (名, 数文件(路径)))
     字体目录 = os.path.join(产物根, "web", "assets", "fonts")
     字体文件数 = 数文件(字体目录) if os.path.isdir(字体目录) else 0
     有fonts = os.path.isfile(os.path.join(字体目录, "fonts.css"))
